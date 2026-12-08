@@ -11,6 +11,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(MatkulIn):
+    id: int
+
+
 DATA: list[dict] = [
     {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
     {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
@@ -42,5 +52,5 @@ def detail_matkul(kode: str):
 @app.get("/halo/{nama}")
 def halo(nama: str):
     return {"pesan": f"Halo, {nama}"}
-    
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
