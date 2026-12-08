@@ -1,9 +1,10 @@
+import asyncio
 import os
 from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
 
@@ -20,6 +21,7 @@ app.add_middleware(
     allow_origins=["http://localhost:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-LLM-Mode"],
 )
 
 
@@ -77,8 +79,11 @@ async def tanya_llm(sistem: str, isi: str) -> str:
 
 
 @app.post("/ringkas", response_model=Ringkasan)
-async def ringkas(data: TeksIn):
+async def ringkas(data: TeksIn, response: Response):
+    response.headers["X-LLM-Mode"] = MODE
+
     if MODE == "tiruan":
+        await asyncio.sleep(8)
         return Ringkasan(
             poin=["Ini contoh ringkasan.", "API sedang memakai mode tiruan."],
             kategori="lainnya",
