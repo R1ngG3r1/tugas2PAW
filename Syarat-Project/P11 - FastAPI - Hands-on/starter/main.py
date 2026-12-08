@@ -1,6 +1,6 @@
 from itertools import count
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -69,15 +69,26 @@ async def tambah_matkul(matkul: MatkulIn):
     DATA.append(baru)
     return baru
 
+
 @app.put("/matkul/{kode}", response_model=MatkulOut)
 async def ubah_matkul(kode: str, perubahan: MatkulIn):
     matkul = next((item for item in DATA if item["kode"] == kode), None)
+
     if matkul is None:
         raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
     if perubahan.kode != kode and any(item["kode"] == perubahan.kode for item in DATA):
         raise HTTPException(status_code=409, detail="Kode mata kuliah sudah ada")
+
     matkul.update(perubahan.model_dump())
     return matkul
 
-    
-# TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+
+@app.delete("/matkul/{kode}", status_code=204)
+async def hapus_matkul(kode: str):
+    for indeks, matkul in enumerate(DATA):
+        if matkul["kode"] == kode:
+            DATA.pop(indeks)
+            return Response(status_code=204)
+
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
