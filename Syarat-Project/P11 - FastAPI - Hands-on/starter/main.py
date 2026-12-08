@@ -25,10 +25,10 @@ class MatkulOut(MatkulIn):
 
 
 DATA: list[dict] = [
-    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
-    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"id": 3, "kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
+    {"id": 4, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
 
 nomor_matkul = count(len(DATA) + 1)
@@ -69,5 +69,15 @@ async def tambah_matkul(matkul: MatkulIn):
     DATA.append(baru)
     return baru
 
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+async def ubah_matkul(kode: str, perubahan: MatkulIn):
+    matkul = next((item for item in DATA if item["kode"] == kode), None)
+    if matkul is None:
+        raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+    if perubahan.kode != kode and any(item["kode"] == perubahan.kode for item in DATA):
+        raise HTTPException(status_code=409, detail="Kode mata kuliah sudah ada")
+    matkul.update(perubahan.model_dump())
+    return matkul
 
+    
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
